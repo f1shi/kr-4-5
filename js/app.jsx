@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createPortal } from 'react-dom';
 import { products, productData } from './data.js';
+import { ShopProvider } from './shop-context.jsx';
+import { FavoriteButton, AddToCart, ShopTools, Checkout } from './shop-ui.jsx';
 import { formatPrice, calculateDiscount, calculateFinalPrice, getProductStatus, createProductSummary } from './main.js';
 import '../css/style.css';
 import '../css/responsive.css';
@@ -47,7 +49,7 @@ function Footer() {
 }
 
 function Card({ product }) {
-  return <article className="product-card"><img className="product-card__image" src={image(product.image)} width="480" height="320" alt={`${product.name}, ${product.color}`} loading="lazy" /><div className="product-card__body"><p className="product-card__status">{getProductStatus(product)}</p><h3>{product.name}</h3><p>{product.description}</p><p className="product-price">{formatPrice(price(product))} {product.discountPercent > 0 && <s className="old-price">{formatPrice(product.price)}</s>}</p><div className="product-card__actions"><a className="button button--outline button--small" href={`product.html?id=${product.id}`}>Подробнее</a>{product.isAvailable && <a className="button button--primary button--small" href={`order.html?product=${product.id}`}>В заявку</a>}</div></div></article>;
+  return <article className="product-card"><FavoriteButton product={product}/><img className="product-card__image" src={image(product.image)} width="480" height="320" alt={`${product.name}, ${product.color}`} loading="lazy" /><div className="product-card__body"><p className="product-card__status">{getProductStatus(product)}</p><h3>{product.name}</h3><p>{product.description}</p><p className="product-price">{formatPrice(price(product))} {product.discountPercent > 0 && <s className="old-price">{formatPrice(product.price)}</s>}</p><div className="product-card__actions"><a className="button button--outline button--small" href={`product.html?id=${product.id}`}>Подробнее</a><AddToCart product={product}/></div></div></article>;
 }
 
 function Form({ order = false, prefix = 'contact' }) {
@@ -90,15 +92,15 @@ function Product() {
   const id = new URLSearchParams(location.search).get('id');
   const product = id ? products.find(p => p.id === id) : productData;
   if (!product) return <section className="section"><h1>Товар не найден</h1><a href="catalog.html">Вернуться в каталог</a></section>;
-  return <><nav className="breadcrumbs" aria-label="Хлебные крошки"><a href="index.html">Главная</a><a className="breadcrumbs__current" href="catalog.html">Каталог</a><span className="breadcrumbs__current">{product.name}</span></nav><section className="section"><div className="product-layout"><div className="product-layout__image"><img src={image(product.image)} width="480" height="320" alt={`${product.name}, ${product.color}`} /></div><div><p className="eyebrow">{product.categoryName}</p><h1>{product.name}</h1><p className="status">{getProductStatus(product)}</p><p className="product-layout__lead">{product.description}</p><p className="product-price">{formatPrice(price(product))}</p>{product.isAvailable && <a className="button button--primary" href={`order.html?product=${product.id}`}>Оставить заявку</a>}</div></div></section><section className="section"><h2>О вещи</h2><div className="table-wrap" tabIndex="0" role="region" aria-label="Характеристики товара"><table className="specs-table"><caption>Характеристики: {product.name}</caption><tbody>{[['Состав', product.material], ['Цвет', product.color], ['Размеры', product.sizes.join(', ')], ['Уход', 'Следуйте инструкции на ярлыке изделия']].map(([label,value]) => <tr key={label}><th scope="row">{label}</th><td>{value}</td></tr>)}</tbody></table></div></section></>;
+  return <><nav className="breadcrumbs" aria-label="Хлебные крошки"><a href="index.html">Главная</a><a className="breadcrumbs__current" href="catalog.html">Каталог</a><span className="breadcrumbs__current">{product.name}</span></nav><section className="section"><div className="product-layout"><div className="product-layout__image"><img src={image(product.image)} width="480" height="320" alt={`${product.name}, ${product.color}`} /></div><div><p className="eyebrow">{product.categoryName}</p><h1>{product.name}</h1><p className="status">{getProductStatus(product)}</p><p className="product-layout__lead">{product.description}</p><p className="product-price">{formatPrice(price(product))}</p><div className="product-purchase"><FavoriteButton product={product}/><AddToCart key={product.id} product={product} expanded/></div></div></div></section><section className="section"><h2>О вещи</h2><div className="table-wrap" tabIndex="0" role="region" aria-label="Характеристики товара"><table className="specs-table"><caption>Характеристики: {product.name}</caption><tbody>{[['Состав', product.material], ['Цвет', product.color], ['Размеры', product.sizes.join(', ')], ['Уход', 'Следуйте инструкции на ярлыке изделия']].map(([label,value]) => <tr key={label}><th scope="row">{label}</th><td>{value}</td></tr>)}</tbody></table></div></section></>;
 }
 
 function Contacts() {
   return <section className="section"><div className="section-heading"><h1>Контакты</h1><p>Вопросы о размерах, составе и доставке.</p></div><div className="info-layout"><aside className="contact-card"><h2>ЛИНИЯ</h2><ContactDetails/></aside><div className="form-card" id="contact-form"><h2>Обратная связь</h2><Form /></div></div></section>;
 }
 function App() {
-  const pages = { 'index.html': <Home />, 'catalog.html': <Catalog />, 'product.html': <Product />, 'order.html': <section className="section"><div className="form-card"><h1>Заявка на заказ</h1><p>Выберите товар, размер и количество, затем укажите контактные данные.</p><Form order prefix="order" /></div></section>, 'contacts.html': <Contacts /> };
-  return <><a className="skip-link" href="#main-content">Перейти к основному содержимому</a><header className="site-header"><div className="site-header__inner"><Logo/><nav className="site-nav" aria-label="Основная навигация"><ul className="site-nav__list">{links.map(([url,label]) => <li key={url}><a className={`site-nav__link${route === url ? ' site-nav__link--active' : ''}`} href={url} aria-current={route === url ? 'page' : undefined}>{label}</a></li>)}</ul></nav><ThemeToggle/></div></header><main id="main-content">{pages[route] || pages['index.html']}</main><Footer/><a className="to-top" href="#main-content" aria-label="Наверх">↑</a></>;
+  const pages = { 'index.html': <Home />, 'catalog.html': <Catalog />, 'product.html': <Product />, 'order.html': <Checkout/>, 'contacts.html': <Contacts /> };
+  return <><a className="skip-link" href="#main-content">Перейти к основному содержимому</a><header className="site-header"><div className="site-header__inner"><Logo/><nav className="site-nav" aria-label="Основная навигация"><ul className="site-nav__list">{links.map(([url,label]) => <li key={url}><a className={`site-nav__link${route === url ? ' site-nav__link--active' : ''}`} href={url} aria-current={route === url ? 'page' : undefined}>{label}</a></li>)}</ul></nav><div className="header-actions"><ShopTools/><ThemeToggle/></div></div></header><main id="main-content">{pages[route] || pages['index.html']}</main><Footer/><a className="to-top" href="#main-content" aria-label="Наверх">↑</a></>;
 }
 
 console.group('ПР15: JavaScript');
@@ -109,4 +111,4 @@ console.log('calculateFinalPrice:', price(productData));
 console.log('getProductStatus:', getProductStatus(productData));
 console.log('createProductSummary:', createProductSummary(productData));
 console.groupEnd();
-createRoot(document.getElementById('root')).render(<App />);
+createRoot(document.getElementById('root')).render(<ShopProvider><App /></ShopProvider>);
