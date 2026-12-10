@@ -1,3 +1,15 @@
+.footer-bottom { justify-content: center; text-align: center; }
+.footer-bottom p { width: 100%; max-width: none; }
+@media (max-width: 767px) {
+  .footer-grid { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 1.75rem 1rem; }
+  .footer-grid .footer-brand { grid-column: 1 / -1; text-align: center; }
+  .footer-grid .footer-brand .brand { justify-content: center; }
+  .footer-grid > section:not(.footer-brand) { font-size: .85rem; }
+  .site-footer .contact-list { font-size: .78rem; }
+  .site-footer .contact-list li { gap: .4rem; }
+  .site-footer .contact-icon { width: 1rem; height: 1rem; }
+  .site-footer .footer-socials { gap: .5rem; }
+}
 .contact-list li { display: flex; align-items: flex-start; gap: .65rem; }
 .contact-icon { flex: 0 0 auto; width: 1.25rem; height: 1.25rem; margin-top: .15rem; }
 .contact-list li > span { min-width: 0; overflow-wrap: anywhere; }
