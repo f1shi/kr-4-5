@@ -42,8 +42,22 @@ function ThemeToggle() {
   return <><button type="button" className="theme-toggle" onClick={toggle} disabled={!!zip} aria-label={theme === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему'} aria-pressed={theme === 'dark'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">{theme === 'dark' ? <><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></> : <path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10Z"/>}</svg></button>{zip && createPortal(<div className={`theme-zip theme-zip--${zip}`} aria-hidden="true"><div className="theme-zip__half theme-zip__half--left"/><div className="theme-zip__half theme-zip__half--right"/><div className="theme-zip__slider"><svg viewBox="0 0 36 64" fill="none"><rect x="6" y="2" width="24" height="28" rx="7" fill="#c9ced2" stroke="#58616a" strokeWidth="2"/><rect x="13" y="19" width="10" height="40" rx="5" fill="#eef0f2" stroke="#58616a" strokeWidth="2"/><rect x="16" y="32" width="4" height="18" rx="2" fill="#58616a"/></svg></div></div>, document.body)}</>;
 }
 
+function ContactIcon({ type }) {
+  const paths = {
+    address: <><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></>,
+    phone: <path d="m8 3 3 5-3 3a15 15 0 0 0 5 5l3-3 5 3-1 4c-1 3-8 0-12-4S1 5 4 4l4-1Z"/>,
+    fitting: <><path d="M9 4a3 3 0 0 1 6 0c0 2-3 2-3 4v2L2 17v3h20v-3l-10-7"/></>,
+    email: <><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></>
+  };
+  return <svg className="contact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[type]}</svg>;
+}
 function ContactDetails() {
-  return <ul className="contact-list"><li>Адрес: г. Москва, ул. Лесная, д. 12</li><li>Поддержка: <a href="tel:+74953427800">+7 (495) 342-78-00</a>, с 9:00 до 18:00</li><li>Примерка: сб–вс с 12:00, по записи</li><li>Почта: <a href="mailto:hello@liniya.example">hello@liniya.example</a></li></ul>;
+  return <ul className="contact-list">
+    <li><ContactIcon type="address"/><span>Адрес: г. Москва, ул. Лесная, д. 12</span></li>
+    <li><ContactIcon type="phone"/><span>Поддержка: <a href="tel:+74953427800">+7 (495) 342-78-00</a>, с 9:00 до 18:00</span></li>
+    <li><ContactIcon type="fitting"/><span>Примерка: сб–вс с 12:00, по записи</span></li>
+    <li><ContactIcon type="email"/><span>Почта: <a href="mailto:hello@liniya.example">hello@liniya.example</a></span></li>
+  </ul>;
 }
 
 function Footer() {

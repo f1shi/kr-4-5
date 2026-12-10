@@ -1,3 +1,6 @@
+.contact-list li { display: flex; align-items: flex-start; gap: .65rem; }
+.contact-icon { flex: 0 0 auto; width: 1.25rem; height: 1.25rem; margin-top: .15rem; }
+.contact-list li > span { min-width: 0; overflow-wrap: anywhere; }
 .profile-dialog .dialog__body { position: relative; }
 .profile-dialog h2 { margin-top: 0; padding-right: 2.5rem; }
 .profile-note { color: var(--ink-soft); font-size: .9rem; }
