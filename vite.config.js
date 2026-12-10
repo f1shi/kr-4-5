@@ -13,6 +13,7 @@ export default defineConfig({
         product: entry('product.html'),
         order: entry('order.html'),
         contacts: entry('contacts.html'),
+        about: entry('about.html'),
       },
     },
   },
