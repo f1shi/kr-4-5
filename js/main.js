@@ -1,153 +1,27 @@
-/* =========================================================
-   МОДАЛЬНОЕ ОКНО + ОБРАБОТКА ФОРМЫ В МОДАЛКЕ (index, catalog, product)
-   ========================================================= */
+"use strict";
 
-const orderDialog = document.getElementById('order-dialog');
-const orderButtons = document.querySelectorAll('button[data-product]');
-const closeDialogButtons = document.querySelectorAll('[data-close-dialog]');
-const selectedProductInput = document.getElementById('selected-product');
-const productNameOutput = document.getElementById('order-dialog-product-name');
-const dialogBody = document.getElementById('order-dialog-body');
-const dialogSuccess = document.getElementById('order-dialog-success');
-const orderForm = document.getElementById('order-form');
-
-// Возвращаем окно в исходное состояние: форма видна, ошибки сброшены
-function resetOrderDialog() {
-  if (dialogBody) dialogBody.hidden = false;
-  if (dialogSuccess) dialogSuccess.hidden = true;
-  if (orderForm) {
-    Array.from(orderForm.elements).forEach((element) => {
-      element.removeAttribute('aria-invalid');
-    });
-  }
+// ПР15: чистые функции используются и тестируются независимо от React.
+function validAmount(value) {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0;
 }
-
-if (orderDialog && orderButtons.length > 0) {
-  orderButtons.forEach((button) => {
-    button.addEventListener('click', () => {
-      const productName = button.dataset.product || '';
-      if (selectedProductInput) selectedProductInput.value = productName;
-      if (productNameOutput) productNameOutput.textContent = productName || 'не выбран';
-      resetOrderDialog();
-      orderDialog.showModal();
-      document.getElementById('order-name')?.focus();
-    });
-  });
+export function formatPrice(price) {
+  if (!validAmount(price)) return "Некорректная сумма";
+  return new Intl.NumberFormat("ru-RU", { style: "currency", currency: "RUB", maximumFractionDigits: 2 }).format(price);
 }
-
-if (orderDialog) {
-  closeDialogButtons.forEach((button) => {
-    button.addEventListener('click', () => {
-      orderDialog.close();
-    });
-  });
-
-  // Клик по затемнённой подложке закрывает окно
-  orderDialog.addEventListener('click', (event) => {
-    if (event.target === orderDialog) orderDialog.close();
-  });
+export function calculateDiscount(price, discountPercent) {
+  if (!validAmount(price) || !validAmount(discountPercent) || discountPercent > 100) return NaN;
+  return Math.round(price * discountPercent) / 100;
 }
-
-if (orderForm) {
-  // Как только пользователь исправляет поле, снимаем подсветку ошибки
-  orderForm.addEventListener('input', (event) => {
-    if (event.target.checkValidity()) event.target.removeAttribute('aria-invalid');
-  });
-
-  orderForm.addEventListener('submit', (event) => {
-    event.preventDefault();
-
-    const formElements = Array.from(orderForm.elements);
-
-    formElements.forEach((element) => {
-      if (element.willValidate) {
-        element.removeAttribute('aria-invalid');
-      }
-    });
-
-    if (!orderForm.checkValidity()) {
-      formElements.forEach((element) => {
-        if (element.willValidate && !element.checkValidity()) {
-          element.setAttribute('aria-invalid', 'true');
-        }
-      });
-      orderForm.reportValidity();
-      return;
-    }
-
-    orderForm.reset();
-    if (dialogBody) dialogBody.hidden = true;
-    if (dialogSuccess) {
-      dialogSuccess.hidden = false;
-      dialogSuccess.querySelector('[data-close-dialog]')?.focus();
-    }
-  });
+export function calculateFinalPrice(price, discountPercent) {
+  if (!validAmount(price)) return NaN;
+  return Math.round((price - calculateDiscount(price, discountPercent)) * 100) / 100;
 }
-
-/* =========================================================
-   ФОРМА НА СТРАНИЦЕ order.html
-   ========================================================= */
-
-const pageOrderForm = document.getElementById('order-form-page');
-const pageSuccessMessage = document.getElementById('success-message-page');
-
-if (pageOrderForm) {
-  pageOrderForm.addEventListener('submit', (event) => {
-    event.preventDefault();
-
-    const formElements = Array.from(pageOrderForm.elements);
-
-    formElements.forEach((element) => {
-      if (element.willValidate) {
-        element.removeAttribute('aria-invalid');
-      }
-    });
-
-    if (!pageOrderForm.checkValidity()) {
-      formElements.forEach((element) => {
-        if (element.willValidate && !element.checkValidity()) {
-          element.setAttribute('aria-invalid', 'true');
-        }
-      });
-      pageOrderForm.reportValidity();
-      return;
-    }
-
-    if (pageSuccessMessage) pageSuccessMessage.hidden = false;
-    pageOrderForm.reset();
-  });
+export function getProductStatus(product) {
+  if (!product || !product.isAvailable) return "Нет в наличии";
+  if (product.isAvailable && product.discountPercent > 0) return "В наличии со скидкой";
+  return "В наличии";
 }
-
-/* =========================================================
-   ФОРМА ОБРАТНОЙ СВЯЗИ НА contacts.html
-   ========================================================= */
-
-const feedbackForm = document.getElementById('feedback-form');
-const feedbackSuccess = document.getElementById('success-message-contacts');
-
-if (feedbackForm) {
-  feedbackForm.addEventListener('submit', (event) => {
-    event.preventDefault();
-
-    const formElements = Array.from(feedbackForm.elements);
-
-    formElements.forEach((element) => {
-      if (element.willValidate) {
-        element.removeAttribute('aria-invalid');
-      }
-    });
-
-    if (!feedbackForm.checkValidity()) {
-      formElements.forEach((element) => {
-        if (element.willValidate && !element.checkValidity()) {
-          element.setAttribute('aria-invalid', 'true');
-        }
-      });
-      feedbackForm.reportValidity();
-      return;
-    }
-
-    if (feedbackSuccess) feedbackSuccess.hidden = false;
-    feedbackForm.reset();
-  });
+export function createProductSummary(product) {
+  if (!product) return "Товар не найден";
+  return `${product.name}: ${formatPrice(calculateFinalPrice(product.price, product.discountPercent))}. ${getProductStatus(product)}.`;
 }

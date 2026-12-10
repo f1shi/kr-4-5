@@ -16,3 +16,4 @@ node_modules/
 # Временные файлы
 *.tmp
 .cache/
+dist/
