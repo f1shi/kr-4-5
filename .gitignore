@@ -1,0 +1,19 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Логи
+*.log
+
+# Зависимости
+node_modules/
+
+# Временные файлы
+*.tmp
+.cache/
+dist/
